@@ -1,0 +1,22 @@
+[project]
+name = "adam-house-checker"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "beautifulsoup4>=4.15.0",
+    "curl-cffi>=0.15.0",
+    "joblib>=1.5.3",
+    "matplotlib>=3.11.0",
+    "numpy>=2.5.1",
+    "pandas>=3.0.3",
+    "playwright>=1.61.0",
+    "requests>=2.34.2",
+    "rich>=15.0.0",
+    "scikit-learn>=1.9.0",
+    "scrapy>=2.17.0",
+    "seaborn>=0.13.2",
+    "streamlit>=1.59.2",
+    "tenacity>=9.1.4",
+]
