@@ -51,7 +51,7 @@ def idealista_to_csv(url, dataset_name, num_pages=1):
             if rooms is None and 'Estudio' in title.get_text(strip=True):
                 rooms = '1'
             surface = info.pop(0) if 'm²' in info[0] else None
-            floor = info[0][0] if 'planta' in info[0] else None
+            #floor = info[0][0] if 'planta' in info[0] else None
             elevator = True if 'con ascensor' in info[0] else False
             desc = art.select_one(".item-description p").get_text(strip=True) if art.select_one(".item-description p") else None
             cont = art.find('div', class_='listing-tags-container')
