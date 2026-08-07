@@ -8,34 +8,11 @@ from curl_cffi import requests as crequests
 
 base_url = "https://www.idealista.com"
 
-def idealista_to_csv(url, dataset_name, num_pages=1):
+def idealista_to_csv(soup_list, dataset_name):
     
-    
-    session = crequests.Session()
-    session.headers.update({
-        "accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
-        "accept-language": "es-ES,es;q=0.9,en;q=0.8",
-        "cache-control": "max-age=0",
-        "upgrade-insecure-requests": "1",
-    })
-
     data = []
 
-    for i in range(1, num_pages + 1):
-        response = session.get(
-            f"{url}pagina-{i}.htm",
-            impersonate="chrome124",
-            timeout=30,
-        )
-
-        if response.status_code in (403, 429):
-            raise Exception(f"Bloqueo {response.status_code} en {url}")
-
-        response.raise_for_status()
-        page = response.text
-
-
-        soup = BeautifulSoup(page, "lxml")
+    for soup in soup_list:
 
         
         for art in soup.select("article.item"):
@@ -51,24 +28,31 @@ def idealista_to_csv(url, dataset_name, num_pages=1):
             if rooms is None and 'Estudio' in title.get_text(strip=True):
                 rooms = '1'
             surface = info.pop(0) if 'm²' in info[0] else None
-            #floor = info[0][0] if 'planta' in info[0] else None
-            elevator = True if 'con ascensor' in info[0] else False
+            elevator = bool(info) and 'con ascensor' in info[0]
             desc = art.select_one(".item-description p").get_text(strip=True) if art.select_one(".item-description p") else None
             cont = art.find('div', class_='listing-tags-container')
             tags = cont.find_all("span", class_="listing-tags") if cont else []
             temp_terms = ['temporal', 'vacacional', 'estancia corta', 'corto plazo', 'temporada', 'vacaciones']
             tags_text = " ".join(tag.get_text(strip=True).lower() for tag in tags)
-            desc_lower = desc.lower()
+            desc_lower = desc.lower() if desc and isinstance(desc, str) else ""
             temporary = any(term in desc_lower for term in temp_terms) or any(term in tags_text for term in temp_terms)
+            location_info = title.get_text(strip=True).split(', ')
+            if len(location_info) >= 2:
+                barrio = location_info[-2]
+                ciudad = location_info[-1]
+            else:
+                barrio =None
+                ciudad = None
             row = {
                 "title": title.get_text(strip=True) if title else None,
                 "price (€)": int(price.replace(".", "").strip()) if price else None,
                 "rooms": int(rooms[0]) if rooms else None,
                 "surface (m²)": int(surface[:-2].replace(".", "").strip()) if surface else None,
-                #"floor": int(floor) if floor else None,
                 "elevator": elevator,
                 #"info": info[0] if info else None,
                 "temporary": temporary,
+                "barrio": barrio,
+                "ciudad": ciudad,
                 "description": desc if desc else None,
                 "url": base_url + title["href"] if title and title.has_attr("href") else None
             }
