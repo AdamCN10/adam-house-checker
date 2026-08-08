@@ -11,6 +11,6 @@ df = idealista_to_csv(raw_data, 'low_price')
 under700 = []
 for i in range(len(df)):
     if df['price (€)'][i] < 700 and not df['temporary'][i]:
-        under700.append(f'{df['title'][i]} por {df['price (€)'][i]}€: {df['url'][i]}')
+        under700.append(f"{df['title'][i]} por {df['price (€)'][i]}€: {df['url'][i]}")
 
 send_email(under700)
