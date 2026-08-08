@@ -8,7 +8,7 @@ from curl_cffi import requests as crequests
 
 base_url = "https://www.idealista.com"
 
-def idealista_scrapper(url, dataset_name, num_pages=1):
+def idealista_scrapper(url, num_pages=1):
     
     
     session = crequests.Session()
@@ -23,7 +23,7 @@ def idealista_scrapper(url, dataset_name, num_pages=1):
 
     for i in range(1, num_pages + 1):
         response = session.get(
-            f"{url}pagina-{i}.htm",
+            f"{url}pagina-{i}.htm" if i > 1 else url,
             impersonate="chrome124",
             timeout=30,
         )

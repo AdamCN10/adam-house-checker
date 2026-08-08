@@ -61,4 +61,5 @@ def idealista_to_csv(soup_list, dataset_name):
 
     df = pd.DataFrame(data)
 
-    df.to_csv(f"../data/{dataset_name}.csv", index=False, encoding="utf-8-sig")
+    #df.to_csv(f"../data/{dataset_name}.csv", index=False, encoding="utf-8-sig")
+    return df
